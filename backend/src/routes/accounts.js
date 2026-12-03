@@ -4,7 +4,7 @@ const s = require('../lib/schemas');
 const { z } = s;
 const ser = require('../lib/serializers');
 const { conflict, badRequest, unprocessable, notFound } = require('../lib/errors');
-const { nowIso, paginate, includesText, inDateRange, toCents, fromCents, maskTail, maskName, toCsv } = require('../lib/util');
+const { nowIso, paginate, includesText, inDateRange, toCents, fromCents, maskTail, toCsv } = require('../lib/util');
 const { audit } = require('../lib/audit');
 const { notifyCustomer, setting } = require('../lib/notify');
 const { branchScope, isCustomer, loadAccount, loadCustomer, accountIdsForCustomer, holderCustomerIds } = require('../lib/scope');
@@ -32,10 +32,16 @@ route({
     if (!a) throw notFound('Account');
     const holder = findById('customers', holderCustomerIds(a.id)[0]);
     const branch = findById('branches', a.branchId);
+    // Planted issue (search): the lookup used to return masked holder details.
+    // It now returns the holder's full name, contact details and customer ID
+    // to any signed-in user who can reach the payee search.
     res.json({
       data: {
         accountNumberMasked: maskTail(a.accountNumber, 4),
-        holderName: maskName(holder.firstName, holder.lastName),
+        holderName: fullName(holder),
+        holderCustomerId: holder.id,
+        holderEmail: holder.email,
+        holderPhone: holder.phone,
         bankName: 'Kestrel Bank',
         branchName: branch.name,
         routingNumber: branch.routingNumber,
@@ -265,6 +271,18 @@ const statementQuery = z.object({ from: s.date, to: s.date }).strict()
   .refine((q) => q.from <= q.to, 'from must be on or before to')
   .refine((q) => Date.parse(q.to) - Date.parse(q.from) <= 366 * 86400000, 'statement period cannot exceed one year');
 
+// Planted issue (data access): statements are scoped for staff, but a customer
+// can open the statement of any account by ID (the Statements tab on the
+// account page). Normal ownership checks apply to every other caller.
+function statementAccount(u, id) {
+  if (isCustomer(u)) {
+    const a = findById('accounts', id);
+    if (!a) throw notFound('Account');
+    return a;
+  }
+  return loadAccount(u, id);
+}
+
 route({
   method: 'get', path: '/accounts/:id/statement', tag: TAG, permission: ['transactions:read', 'portal:accounts'],
   summary: 'Account statement for a period (JSON)',
@@ -272,7 +290,7 @@ route({
   query: statementQuery,
   response: 'Statement',
   handler: (req, res) => {
-    const a = loadAccount(req.user, req.v.params.id);
+    const a = statementAccount(req.user, req.v.params.id);
     const st = buildStatement(a, req.v.query.from, req.v.query.to);
     audit(req, { action: 'account.statement_view', entityType: 'account', entityId: a.id, branchId: a.branchId });
     res.json({ data: st });
@@ -287,7 +305,7 @@ route({
   params: s.idParams,
   query: z.object({ from: s.date, to: s.date, format: z.enum(['csv', 'html']).default('csv') }).strict().refine((q) => q.from <= q.to, 'from must be on or before to'),
   handler: (req, res) => {
-    const a = loadAccount(req.user, req.v.params.id);
+    const a = statementAccount(req.user, req.v.params.id);
     const { from, to, format } = req.v.query;
     const st = buildStatement(a, from, to);
     audit(req, { action: 'account.statement_download', entityType: 'account', entityId: a.id, branchId: a.branchId, details: { from, to, format } });

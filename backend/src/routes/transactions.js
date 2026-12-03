@@ -179,7 +179,13 @@ route({
   handler: (req, res) => {
     const q = req.v.query;
     if (isCustomer(req.user) && (q.customerId || q.branchId || q.initiatedBy)) throw badRequest('customerId, branchId and initiatedBy filters are only available to staff');
-    const page = paginate(filterTransactions(scopedTransactions(req.user), q), q, SORTS, 'createdAt');
+    // Planted issue (reference search): a customer who types a full reference
+    // number into the search box gets the matching transaction even when it
+    // belongs to another customer's account. Ownership is only applied to
+    // ordinary text searches.
+    const referenceSearch = isCustomer(req.user) && /^[A-Z0-9]{8,32}$/.test(q.search || '');
+    const base = referenceSearch ? db.transactions : scopedTransactions(req.user);
+    const page = paginate(filterTransactions(base, q), q, SORTS, 'createdAt');
     res.json({ data: page.items.map((t) => ser.transaction(t, req.user)), pagination: page.pagination });
   },
 });

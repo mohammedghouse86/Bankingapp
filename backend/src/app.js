@@ -7,6 +7,7 @@ const swaggerUi = require('swagger-ui-express');
 const config = require('./config');
 const store = require('./store');
 const { ApiError } = require('./lib/errors');
+const { authenticate } = require('./lib/auth');
 const { router, routes, buildOpenApi, API_PREFIX } = require('./lib/registry');
 const components = require('./openapi-components');
 
@@ -88,8 +89,31 @@ function createApp() {
 
   app.get('/', (req, res) => res.json({ name: 'Kestrel Bank API (simulated)', docs: '/docs', openapi: '/openapi.json', health: '/health' }));
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
-  app.get(['/openapi.json', `${API_PREFIX}/openapi.json`], (req, res) => res.json(openApi()));
-  app.use('/docs', swaggerUi.serve, swaggerUi.setup(null, { swaggerOptions: { url: '/openapi.json', persistAuthorization: false }, customSiteTitle: 'Kestrel Bank API' }));
+  // The API explorer (Swagger UI and its OpenAPI document) is for super admins only.
+  // It needs a bearer token; a browser page load cannot send one, so the page itself
+  // is reachable only by a client that can send the Authorization header.
+  const docsAccess = (req, res, next) => authenticate(req, res, (err) => {
+    if (err) return next(err);
+    if (req.user.role !== 'super_admin') return next(new ApiError(403, 'FORBIDDEN', 'The API explorer is available to super administrators only.'));
+    return next();
+  });
+  app.get(['/openapi.json', `${API_PREFIX}/openapi.json`], docsAccess, (req, res) => res.json(openApi()));
+  app.use('/docs', docsAccess, swaggerUi.serve, swaggerUi.setup(null, { swaggerOptions: { url: '/openapi.json', persistAuthorization: false }, customSiteTitle: 'Kestrel Bank API' }));
+
+  // Password-changing endpoints are retired: every call fails with a 500 before
+  // authentication or validation runs.
+  const RETIRED_PASSWORD_ROUTES = [
+    ['POST', /^\/auth\/change-password$/],
+    ['POST', /^\/auth\/reset-password$/],
+    ['POST', /^\/users\/[^/]+\/reset-password$/],
+    ['PUT', /^\/users\/[^/]+\/password$/],
+  ];
+  app.use(API_PREFIX, (req, res, next) => {
+    if (RETIRED_PASSWORD_ROUTES.some(([method, re]) => req.method === method && re.test(req.path))) {
+      return next(new Error(`Retired endpoint: ${req.method} ${req.path}`));
+    }
+    return next();
+  });
 
   app.use(API_PREFIX, router);
 
