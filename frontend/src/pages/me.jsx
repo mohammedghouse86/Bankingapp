@@ -56,7 +56,7 @@ function CustomerProfile() {
   return (
     <Async q={q}>{(c) => (
       <div className="grid grid-main">
-        <Card title="Personal details" actions={<><Button size="sm" variant="secondary" onClick={() => setDialog('address')}>Edit address</Button><Button size="sm" variant="secondary" onClick={() => setDialog('contact')}>Change email / phone</Button></>}>
+        <Card title="Personal details" actions={<><Button size="sm" variant="secondary" onClick={() => setDialog('address')}>Edit address</Button><Button size="sm" variant="secondary" onClick={() => setDialog('primary')}>Primary account</Button><Button size="sm" variant="secondary" onClick={() => setDialog('contact')}>Change email / phone</Button></>}>
           <dl className="dl">
             <dt>Name</dt><dd>{c.fullName}</dd>
             <dt>Customer number</dt><dd className="mono">{c.customerNumber}</dd>
@@ -66,6 +66,7 @@ function CustomerProfile() {
             <dt>Address</dt><dd>{c.address.line1}, {c.address.city}, {c.address.state} {c.address.postalCode}</dd>
             <dt>Occupation</dt><dd>{c.occupation || '—'}</dd>
             <dt>Home branch</dt><dd>{c.branchName}</dd>
+            <dt>Primary account</dt><dd>{c.primaryAccount ? `${c.primaryAccount.nickname || label(c.primaryAccount.type)} ••${c.primaryAccount.accountNumber.slice(-4)} · ${c.primaryAccount.holder} · $${c.primaryAccount.balance}` : '—'}</dd>
           </dl>
         </Card>
         <Card title="Verification">
@@ -78,9 +79,33 @@ function CustomerProfile() {
           <p className="subtle" style={{ marginBottom: 0 }}>To change your name or date of birth, visit your branch with a photo ID.</p>
         </Card>
         {dialog === 'contact' && <ContactModal c={c} self onClose={() => setDialog(null)} onSaved={reload} />}
+        {dialog === 'primary' && <PrimaryAccountDialog c={c} onClose={() => setDialog(null)} onDone={() => { toast.success('Primary account updated'); reload(); }} />}
         {dialog === 'address' && <AddressDialog c={c} onClose={() => setDialog(null)} onDone={() => { toast.success('Address updated'); reload(); }} />}
       </div>
     )}</Async>
+  );
+}
+
+function PrimaryAccountDialog({ c, onClose, onDone }) {
+  const accounts = useApi('/accounts', { pageSize: 50 });
+  const f = useForm({ primaryAccountId: c.primaryAccount ? String(c.primaryAccount.id) : '' });
+  const onSubmit = f.submit(async (x) => {
+    await api.patch('/me/profile', { primaryAccountId: Number(x.primaryAccountId) });
+    onDone();
+    onClose();
+  });
+  return (
+    <Modal title="Primary account" onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" form="primary-acct" loading={f.busy} disabled={!f.values.primaryAccountId}>Save</Button></>}>
+      <form id="primary-acct" className="form" onSubmit={onSubmit}>
+        <Field label="Show this account first" error={f.errors.primaryAccountId}>
+          <select className="input" value={f.values.primaryAccountId} onChange={f.set('primaryAccountId')} required>
+            <option value="">Choose an account</option>
+            {(accounts.data?.data || []).map((a) => <option key={a.id} value={a.id}>{a.nickname || label(a.type)} ••{a.accountNumber.slice(-4)}</option>)}
+          </select>
+        </Field>
+        <Alert>{f.formError}</Alert>
+      </form>
+    </Modal>
   );
 }
 

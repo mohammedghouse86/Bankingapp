@@ -3,7 +3,7 @@ const { db, nextId, findById } = require('../store');
 const s = require('../lib/schemas');
 const { z } = s;
 const ser = require('../lib/serializers');
-const { ApiError, forbidden, conflict, badRequest, unprocessable } = require('../lib/errors');
+const { ApiError, forbidden, conflict, badRequest, unprocessable, notFound } = require('../lib/errors');
 const { nowIso, paginate, includesText, inDateRange, fromCents, toCsv } = require('../lib/util');
 const { hashPassword, generateTempPassword } = require('../lib/password');
 const { revokeUserSessions } = require('../lib/auth');
@@ -431,11 +431,12 @@ route({
   method: 'patch', path: '/me/profile', tag: 'Customer Portal', roles: ['customer'], permission: 'portal:profile',
   summary: 'Update own address and occupation',
   description: 'Customers cannot change their name, date of birth, status, KYC or branch. Unknown fields are rejected.',
-  body: z.object({ address: s.address.optional(), occupation: profileFields.occupation.optional() }).strict()
+  body: z.object({ address: s.address.optional(), occupation: profileFields.occupation.optional(), primaryAccountId: s.id.optional() }).strict()
     .refine((o) => Object.keys(o).length > 0, 'Provide at least one field to update'),
   response: 'Customer',
   handler: (req, res) => {
     const c = loadCustomer(req.user, req.user.customerId);
+    if (req.v.body.primaryAccountId !== undefined && !findById('accounts', req.v.body.primaryAccountId)) throw notFound('Account');
     Object.assign(c, req.v.body, { updatedAt: nowIso() });
     audit(req, { action: 'customer.self_update', entityType: 'customer', entityId: c.id, branchId: c.branchId, details: { fields: Object.keys(req.v.body) } });
     res.json({ data: ser.customer(c, req.user) });

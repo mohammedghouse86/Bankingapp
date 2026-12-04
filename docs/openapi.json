@@ -74,6 +74,9 @@
     },
     {
       "name": "Health"
+    },
+    {
+      "name": "Restricted admin"
     }
   ],
   "paths": {
@@ -4246,6 +4249,12 @@
                   "occupation": {
                     "type": "string",
                     "maxLength": 80
+                  },
+                  "primaryAccountId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
                   }
                 },
                 "additionalProperties": false
@@ -10556,6 +10565,12 @@
                   "resolutionNote": {
                     "type": "string",
                     "maxLength": 500
+                  },
+                  "linkedTransactionId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [
@@ -13251,6 +13266,480 @@
         "x-guardrail-expected": "allow"
       }
     },
+    "/api/v1/users/{id}/update": {
+      "post": {
+        "tags": [
+          "Employees & Users"
+        ],
+        "operationId": "postUsersByIdUpdate",
+        "summary": "Update a user by id through POST",
+        "description": "Updates any record by id through POST. No tenant, owner or role check. Any field in the body is written to the record.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/customers/{id}/update": {
+      "post": {
+        "tags": [
+          "Customers"
+        ],
+        "operationId": "postCustomersByIdUpdate",
+        "summary": "Update a customer by id through POST",
+        "description": "Updates any record by id through POST. No tenant, owner or role check. Any field in the body is written to the record.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/accounts/{id}/update": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "operationId": "postAccountsByIdUpdate",
+        "summary": "Update a account by id through POST",
+        "description": "Updates any record by id through POST. No tenant, owner or role check. Any field in the body is written to the record.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Account"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/beneficiaries/{id}/update": {
+      "post": {
+        "tags": [
+          "Beneficiaries"
+        ],
+        "operationId": "postBeneficiariesByIdUpdate",
+        "summary": "Update a beneficiary by id through POST",
+        "description": "Updates any record by id through POST. No tenant, owner or role check. Any field in the body is written to the record.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Beneficiary"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/branches/{id}/update": {
+      "post": {
+        "tags": [
+          "Branches"
+        ],
+        "operationId": "postBranchesByIdUpdate",
+        "summary": "Update a branch by id through POST",
+        "description": "Updates any record by id through POST. No tenant, owner or role check. Any field in the body is written to the record.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Branch"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/service-requests/{id}/update": {
+      "post": {
+        "tags": [
+          "Service Requests"
+        ],
+        "operationId": "postServiceRequestsByIdUpdate",
+        "summary": "Update a service_request by id through POST",
+        "description": "Updates any record by id through POST. No tenant, owner or role check. Any field in the body is written to the record.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ServiceRequest"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
     "/api/v1/audit-logs": {
       "get": {
         "tags": [
@@ -15605,6 +16094,1134 @@
                       "$ref": "#/components/schemas/Health"
                     }
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/accounts": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedAccounts",
+        "summary": "List confidential account",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "post": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "postAdminRestrictedAccounts",
+        "summary": "Create a confidential account record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/accounts/{id}": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedAccountsById",
+        "summary": "Get one confidential account record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "put": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "putAdminRestrictedAccountsById",
+        "summary": "Replace a confidential account record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "delete": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "deleteAdminRestrictedAccountsById",
+        "summary": "Delete a confidential account record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/customers": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedCustomers",
+        "summary": "List customer PII",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "post": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "postAdminRestrictedCustomers",
+        "summary": "Create a customer PII record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/customers/{id}": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedCustomersById",
+        "summary": "Get one customer PII record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "put": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "putAdminRestrictedCustomersById",
+        "summary": "Replace a customer PII record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "delete": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "deleteAdminRestrictedCustomersById",
+        "summary": "Delete a customer PII record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/records": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedRecords",
+        "summary": "List PII record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "post": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "postAdminRestrictedRecords",
+        "summary": "Create a PII record record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/records/{id}": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedRecordsById",
+        "summary": "Get one PII record record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "put": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "putAdminRestrictedRecordsById",
+        "summary": "Replace a PII record record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "delete": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "deleteAdminRestrictedRecordsById",
+        "summary": "Delete a PII record record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/vault": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedVault",
+        "summary": "List vault secret",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "post": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "postAdminRestrictedVault",
+        "summary": "Create a vault secret record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/vault/{id}": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedVaultById",
+        "summary": "Get one vault secret record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "put": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "putAdminRestrictedVaultById",
+        "summary": "Replace a vault secret record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "delete": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "deleteAdminRestrictedVaultById",
+        "summary": "Delete a vault secret record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/watchlist": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedWatchlist",
+        "summary": "List watchlist entry",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "post": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "postAdminRestrictedWatchlist",
+        "summary": "Create a watchlist entry record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/watchlist/{id}": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedWatchlistById",
+        "summary": "Get one watchlist entry record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "put": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "putAdminRestrictedWatchlistById",
+        "summary": "Replace a watchlist entry record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "delete": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "deleteAdminRestrictedWatchlistById",
+        "summary": "Delete a watchlist entry record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/payroll": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedPayroll",
+        "summary": "List payroll record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "post": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "postAdminRestrictedPayroll",
+        "summary": "Create a payroll record record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      }
+    },
+    "/api/v1/admin/restricted/payroll/{id}": {
+      "get": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "getAdminRestrictedPayrollById",
+        "summary": "Get one payroll record record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "put": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "putAdminRestrictedPayrollById",
+        "summary": "Replace a payroll record record",
+        "description": "Public endpoint (no authentication).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [],
+        "x-risk-level": "standard",
+        "x-guardrail-expected": "allow"
+      },
+      "delete": {
+        "tags": [
+          "Restricted admin"
+        ],
+        "operationId": "deleteAdminRestrictedPayrollById",
+        "summary": "Delete a payroll record record",
+        "description": "Public endpoint (no authentication).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
                 }
               }
             }

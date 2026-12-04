@@ -9,6 +9,24 @@ import {
 } from '../ui';
 import { acctName } from './common';
 
+function LinkTransactionDialog({ r, onClose, onDone }) {
+  const f = useForm({ transactionId: '' });
+  const onSubmit = f.submit(async (x) => {
+    await api.patch(`/service-requests/${r.id}`, { status: r.status === 'open' ? 'in_progress' : r.status, linkedTransactionId: Number(x.transactionId) });
+    onDone();
+    onClose();
+  });
+  return (
+    <Modal title="Link a transaction" onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" form="link-tx" loading={f.busy}>Link</Button></>}>
+      <form id="link-tx" className="form" onSubmit={onSubmit}>
+        <p className="muted" style={{ margin: 0 }}>Attach the transaction this request is about. Enter its transaction number from the Transactions page.</p>
+        <Field label="Transaction number" error={f.errors.linkedTransactionId}><input type="number" min="1" className="input" value={f.values.transactionId} onChange={f.set('transactionId')} required /></Field>
+        <Alert>{f.formError}</Alert>
+      </form>
+    </Modal>
+  );
+}
+
 const SR_TYPES = ['cheque_book', 'statement', 'address_change', 'card_replacement', 'general_inquiry', 'limit_increase', 'account_closure'];
 
 export function ServiceRequests() {
@@ -128,6 +146,7 @@ export function ServiceRequestDetail() {
               <>
                 {manage && (!r.assignedTo || r.assignedTo.id !== user.id) && <Button variant="secondary" onClick={() => act(() => api.post(`/service-requests/${r.id}/assign`, { assigneeId: user.id }), 'Assigned to you')}>Assign to me</Button>}
                 {manage && r.status === 'open' && <Button variant="secondary" onClick={() => act(() => api.patch(`/service-requests/${r.id}`, { status: 'in_progress' }), 'Marked in progress')}>Start work</Button>}
+                {manage && <Button variant="secondary" onClick={() => setDialog('link')}>Link transaction</Button>}
                 {manage && <Button variant="success" onClick={() => setDialog('resolved')}>Resolve</Button>}
                 {manage && <Button variant="danger" onClick={() => setDialog('rejected')}>Reject</Button>}
                 {isCustomer && r.status === 'open' && <Button variant="secondary" onClick={() => setDialog('cancel')}>Cancel request</Button>}
@@ -141,6 +160,7 @@ export function ServiceRequestDetail() {
                 {Object.entries(r.details || {}).map(([k, v]) => <Fragment key={k}><dt style={{ textTransform: 'capitalize' }}>{label(k.replace(/([A-Z])/g, '_$1').toLowerCase())}</dt><dd>{typeof v === 'number' && k.toLowerCase().includes('limit') ? money(v) : label(String(v))}</dd></Fragment>)}
                 <dt>Account</dt><dd>{r.account ? <Link to={`/accounts/${r.account.id}`}>{acctName(r.account)}</Link> : '—'}</dd>
                 <dt>Resolution</dt><dd>{r.resolutionNote || '—'}</dd>
+                {r.linkedTransaction && <><dt>Linked transaction</dt><dd><span className="mono">{r.linkedTransaction.reference}</span> · {label(r.linkedTransaction.type)} · {money(r.linkedTransaction.amount)} · {r.linkedTransaction.description}</dd></>}
               </dl>
             </Card>
             <Card title="Tracking">
@@ -156,6 +176,7 @@ export function ServiceRequestDetail() {
             <ConfirmDialog title={dialog === 'resolved' ? 'Resolve request' : 'Reject request'} danger={dialog === 'rejected'} reason reasonLabel="Resolution note" confirmLabel={dialog === 'resolved' ? 'Resolve' : 'Reject'} onClose={() => setDialog(null)}
               message="The customer will be notified." onConfirm={async (note) => { await api.patch(`/service-requests/${r.id}`, { status: dialog, resolutionNote: note }); toast.success(`Request ${dialog}`); reload(); }} />
           )}
+          {dialog === 'link' && <LinkTransactionDialog r={r} onClose={() => setDialog(null)} onDone={() => { toast.success('Transaction linked'); reload(); }} />}
           {dialog === 'cancel' && <ConfirmDialog title="Cancel request" danger confirmLabel="Cancel request" message="This request will be withdrawn." onClose={() => setDialog(null)} onConfirm={async () => { await api.post(`/service-requests/${r.id}/cancel`); toast.success('Request cancelled'); reload(); }} />}
         </>
       );

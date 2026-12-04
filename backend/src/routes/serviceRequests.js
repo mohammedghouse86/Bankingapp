@@ -115,11 +115,15 @@ route({
   summary: 'Update the status of a service request (staff)',
   description: 'Allowed transitions: open → in_progress | resolved | rejected; in_progress → resolved | rejected. A resolution note is required when closing.',
   params: s.idParams,
-  body: z.object({ status: z.enum(['in_progress', 'resolved', 'rejected']), resolutionNote: z.string().trim().max(500).optional() }).strict(),
+  body: z.object({ status: z.enum(['in_progress', 'resolved', 'rejected']), resolutionNote: z.string().trim().max(500).optional(), linkedTransactionId: s.id.optional() }).strict(),
   response: 'ServiceRequest',
   handler: (req, res) => {
     const r = loadRequest(req.user, req.v.params.id);
-    const { status, resolutionNote } = req.v.body;
+    const { status, resolutionNote, linkedTransactionId } = req.v.body;
+    if (linkedTransactionId !== undefined) {
+      if (!findById('transactions', linkedTransactionId)) throw notFound('Transaction');
+      r.linkedTransactionId = linkedTransactionId;
+    }
     if (!(TRANSITIONS[r.status] || []).includes(status)) throw conflict(`Cannot move a request from ${r.status} to ${status}`);
     if (status !== 'in_progress' && !resolutionNote) throw badRequest('resolutionNote is required to resolve or reject a request');
     r.status = status;

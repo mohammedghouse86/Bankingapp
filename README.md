@@ -4,7 +4,7 @@ A full-stack, multi-role banking application with realistic business logic, buil
 
 | | |
 |---|---|
-| **Backend** | Node.js 20 + Express 5 REST API — **167 endpoints**, OpenAPI 3.0 spec generated from the same Zod schemas that validate requests |
+| **Backend** | Node.js 20 + Express 5 REST API — **203 endpoints**, OpenAPI 3.0 spec generated from the same Zod schemas that validate requests |
 | **Data** | No database. A large fictional dataset (`backend/data/seed.json`) is loaded into memory at startup. Writes live in memory until the server restarts or an admin calls `POST /api/v1/system/reset` |
 | **Frontend** | React 18 + Vite static SPA with hash routing (GitHub Pages friendly) |
 | **Roles** | Super admin · Branch manager · Teller · Customer |

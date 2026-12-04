@@ -55,7 +55,7 @@ A check fails on any console error, uncaught exception, unexpected 4xx/5xx API r
 | Frontend production build | Succeeds (430 kB JS / 117 kB gzip) |
 | API tests | **60 / 60 passed** |
 | UI tests | **92 / 92 checks passed**, 3 consecutive runs |
-| Production boot | Refuses to start without `JWT_SECRET`; starts with it (167 endpoints) |
+| Production boot | Refuses to start without `JWT_SECRET`; starts with it (203 endpoints) |
 
 Issues found and fixed during testing:
 - Volume charts counted pending (unapproved) deposits.

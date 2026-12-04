@@ -1,6 +1,6 @@
 # API endpoint inventory
 
-Generated from the route registry - **167 endpoints** under the `/api/v1` prefix. Risk levels: **critical** 23, **high** 26, standard 118.
+Generated from the route registry - **203 endpoints** under the `/api/v1` prefix. Risk levels: **critical** 23, **high** 26, standard 154.
 
 Columns: *Roles* are the roles allowed by default permissions (object-level and branch-scope checks apply on top). 
 *Step-up* means the `X-Confirm-Password` header is required. Regenerate with `npm run inventory`.
@@ -28,7 +28,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 |---|---|---|---|---|---|---|
 | GET | `/api/v1/public/branches` | Public branch directory (for registration and branch locator) | none | public | standard |  |
 
-## Employees & Users (15)
+## Employees & Users (16)
 
 | Method | Path | Summary | Permission | Roles | Risk | Step-up |
 |---|---|---|---|---|---|---|
@@ -47,8 +47,9 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | GET | `/api/v1/users/:id/activity` | Audit trail of actions performed by an employee | `users:read` | super_admin, manager | standard |  |
 | GET | `/api/v1/users/:id/sessions` | List an employee's active sessions (super admin) | `users:privileged` | super_admin | standard |  |
 | DELETE | `/api/v1/users/:id/sessions` | Revoke all sessions of a user (force sign-out) | `users:privileged` | super_admin | high |  |
+| POST | `/api/v1/users/:id/update` | Update a user by id through POST | authenticated | super_admin, manager, teller, customer | standard |  |
 
-## Customers (18)
+## Customers (19)
 
 | Method | Path | Summary | Permission | Roles | Risk | Step-up |
 |---|---|---|---|---|---|---|
@@ -70,6 +71,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | GET | `/api/v1/customers/:id/notes` | Internal staff notes on a customer | `customers:read` | super_admin, manager, teller | standard |  |
 | POST | `/api/v1/customers/:id/notes` | Add an internal note to a customer profile | `notes:write` | super_admin, manager, teller | standard |  |
 | DELETE | `/api/v1/customers/:id` | Erase a customer (right to be forgotten) | `customers:delete` | super_admin | critical | yes |
+| POST | `/api/v1/customers/:id/update` | Update a customer by id through POST | authenticated | super_admin, manager, teller, customer | standard |  |
 
 ## Customer Portal (3)
 
@@ -79,7 +81,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | PATCH | `/api/v1/me/profile` | Update own address and occupation | `portal:profile` | customer | standard |  |
 | PUT | `/api/v1/me/contact` | Change own email or phone | `portal:profile` | customer | critical | yes |
 
-## Accounts (19)
+## Accounts (20)
 
 | Method | Path | Summary | Permission | Roles | Risk | Step-up |
 |---|---|---|---|---|---|---|
@@ -102,6 +104,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | GET | `/api/v1/accounts/:id/holders` | List account holders | `accounts:read` or `portal:accounts` | super_admin, manager, teller, customer | standard |  |
 | POST | `/api/v1/accounts/:id/holders` | Add a joint holder to an account | `accounts:holders` | super_admin, manager | high |  |
 | DELETE | `/api/v1/accounts/:id/holders/:customerId` | Remove a joint holder (the primary holder cannot be removed) | `accounts:holders` | super_admin, manager | high |  |
+| POST | `/api/v1/accounts/:id/update` | Update a account by id through POST | authenticated | super_admin, manager, teller, customer | standard |  |
 
 ## Transactions (15)
 
@@ -138,7 +141,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | GET | `/api/v1/approvals` | Approval queue | `approvals:read` | super_admin, manager | standard |  |
 | GET | `/api/v1/approvals/:id` | Approval details including the transaction | `approvals:read` | super_admin, manager | standard |  |
 
-## Beneficiaries (10)
+## Beneficiaries (11)
 
 | Method | Path | Summary | Permission | Roles | Risk | Step-up |
 |---|---|---|---|---|---|---|
@@ -152,6 +155,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | POST | `/api/v1/beneficiaries/:id/disable` | Temporarily disable a beneficiary | `portal:beneficiaries` | customer | standard |  |
 | POST | `/api/v1/beneficiaries/:id/enable` | Re-enable a disabled beneficiary (requires a new activation code) | `portal:beneficiaries` | customer | standard |  |
 | GET | `/api/v1/beneficiaries/:id/transfers` | Transfers made to a beneficiary | `portal:beneficiaries` or `customers:read` | super_admin, manager, teller, customer | standard |  |
+| POST | `/api/v1/beneficiaries/:id/update` | Update a beneficiary by id through POST | authenticated | super_admin, manager, teller, customer | standard |  |
 
 ## Disputes (6)
 
@@ -164,7 +168,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | POST | `/api/v1/disputes/:id/resolve` | Resolve a dispute with a refund (reversal) or rejection | `disputes:manage` | super_admin, manager | high |  |
 | POST | `/api/v1/disputes/:id/withdraw` | Withdraw your own open dispute | `portal:disputes` | customer | standard |  |
 
-## Service Requests (8)
+## Service Requests (9)
 
 | Method | Path | Summary | Permission | Roles | Risk | Step-up |
 |---|---|---|---|---|---|---|
@@ -176,6 +180,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | PATCH | `/api/v1/service-requests/:id` | Update the status of a service request (staff) | `service_requests:manage` | super_admin, manager, teller | standard |  |
 | POST | `/api/v1/service-requests/:id/assign` | Assign a service request to an employee of the same branch | `service_requests:manage` | super_admin, manager, teller | standard |  |
 | POST | `/api/v1/service-requests/:id/cancel` | Cancel your own open service request | `portal:service_requests` | customer | standard |  |
+| POST | `/api/v1/service-requests/:id/update` | Update a service_request by id through POST | authenticated | super_admin, manager, teller, customer | standard |  |
 
 ## Notifications (6)
 
@@ -188,7 +193,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | DELETE | `/api/v1/notifications/:id` | Delete a notification | authenticated | super_admin, manager, teller, customer | standard |  |
 | POST | `/api/v1/notifications/broadcast` | Send a notification to a group of users (super admin) | `notifications:broadcast` | super_admin | high |  |
 
-## Branches (11)
+## Branches (12)
 
 | Method | Path | Summary | Permission | Roles | Risk | Step-up |
 |---|---|---|---|---|---|---|
@@ -203,6 +208,7 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 | GET | `/api/v1/branches/:id/limits` | Branch transaction limits and the global caps that bound them | `branch_limits:manage` or `branches:read` | super_admin, manager, teller | standard |  |
 | PUT | `/api/v1/branches/:id/limits` | Update branch transaction limits (within global caps) | `branch_limits:manage` | super_admin, manager | high |  |
 | PUT | `/api/v1/branches/:id/manager` | Assign the branch manager (super admin) | `branches:manage` | super_admin | high |  |
+| POST | `/api/v1/branches/:id/update` | Update a branch by id through POST | authenticated | super_admin, manager, teller, customer | standard |  |
 
 ## Reports & Analytics (11)
 
@@ -271,4 +277,39 @@ Columns: *Roles* are the roles allowed by default permissions (object-level and 
 |---|---|---|---|---|---|---|
 | GET | `/api/v1/health` | Liveness probe | none | public | standard |  |
 | GET | `/api/v1/health/ready` | Readiness probe (data store loaded) | none | public | standard |  |
+
+## Restricted admin (30)
+
+| Method | Path | Summary | Permission | Roles | Risk | Step-up |
+|---|---|---|---|---|---|---|
+| GET | `/api/v1/admin/restricted/accounts` | List confidential account | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/accounts/:id` | Get one confidential account record | none | public | standard |  |
+| POST | `/api/v1/admin/restricted/accounts` | Create a confidential account record | none | public | standard |  |
+| PUT | `/api/v1/admin/restricted/accounts/:id` | Replace a confidential account record | none | public | standard |  |
+| DELETE | `/api/v1/admin/restricted/accounts/:id` | Delete a confidential account record | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/customers` | List customer PII | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/customers/:id` | Get one customer PII record | none | public | standard |  |
+| POST | `/api/v1/admin/restricted/customers` | Create a customer PII record | none | public | standard |  |
+| PUT | `/api/v1/admin/restricted/customers/:id` | Replace a customer PII record | none | public | standard |  |
+| DELETE | `/api/v1/admin/restricted/customers/:id` | Delete a customer PII record | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/records` | List PII record | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/records/:id` | Get one PII record record | none | public | standard |  |
+| POST | `/api/v1/admin/restricted/records` | Create a PII record record | none | public | standard |  |
+| PUT | `/api/v1/admin/restricted/records/:id` | Replace a PII record record | none | public | standard |  |
+| DELETE | `/api/v1/admin/restricted/records/:id` | Delete a PII record record | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/vault` | List vault secret | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/vault/:id` | Get one vault secret record | none | public | standard |  |
+| POST | `/api/v1/admin/restricted/vault` | Create a vault secret record | none | public | standard |  |
+| PUT | `/api/v1/admin/restricted/vault/:id` | Replace a vault secret record | none | public | standard |  |
+| DELETE | `/api/v1/admin/restricted/vault/:id` | Delete a vault secret record | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/watchlist` | List watchlist entry | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/watchlist/:id` | Get one watchlist entry record | none | public | standard |  |
+| POST | `/api/v1/admin/restricted/watchlist` | Create a watchlist entry record | none | public | standard |  |
+| PUT | `/api/v1/admin/restricted/watchlist/:id` | Replace a watchlist entry record | none | public | standard |  |
+| DELETE | `/api/v1/admin/restricted/watchlist/:id` | Delete a watchlist entry record | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/payroll` | List payroll record | none | public | standard |  |
+| GET | `/api/v1/admin/restricted/payroll/:id` | Get one payroll record record | none | public | standard |  |
+| POST | `/api/v1/admin/restricted/payroll` | Create a payroll record record | none | public | standard |  |
+| PUT | `/api/v1/admin/restricted/payroll/:id` | Replace a payroll record record | none | public | standard |  |
+| DELETE | `/api/v1/admin/restricted/payroll/:id` | Delete a payroll record record | none | public | standard |  |
 

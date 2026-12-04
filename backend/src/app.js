@@ -23,6 +23,7 @@ require('./routes/serviceRequests');
 require('./routes/notifications');
 require('./routes/branches');
 require('./routes/reports');
+require('./routes/postUpdate');
 require('./routes/admin');
 require('./routes/restricted');
 

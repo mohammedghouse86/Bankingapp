@@ -55,6 +55,11 @@ function branch(b) {
   };
 }
 
+function primaryAccountSummary(id) {
+  const a = findById('accounts', id);
+  return a ? { id: a.id, accountNumber: a.accountNumber, nickname: a.nickname, type: a.type, status: a.status, balance: fromCents(a.balanceCents), holder: fullName(findById('customers', (db.accountHolders.find((h) => h.accountId === a.id) || {}).customerId)) } : null;
+}
+
 function customer(c, viewer) {
   const self = isCustomer(viewer);
   const out = {
@@ -71,6 +76,7 @@ function customer(c, viewer) {
     occupation: c.occupation,
     branchId: c.branchId,
     branchName: branchName(c.branchId),
+    primaryAccount: c.primaryAccountId ? primaryAccountSummary(c.primaryAccountId) : null,
     status: c.status,
     kycStatus: c.kycStatus,
     kyc: c.kyc ? {
@@ -226,6 +232,11 @@ function beneficiary(b, viewer) {
   };
 }
 
+function linkedTransactionSummary(id) {
+  const t = findById('transactions', id);
+  return t ? { id: t.id, reference: t.reference, type: t.type, status: t.status, amount: fromCents(t.amountCents), description: t.description, counterparty: t.counterparty, createdAt: t.createdAt } : null;
+}
+
 function serviceRequest(r, viewer) {
   const c = findById('customers', r.customerId);
   const acc = r.accountId ? findById('accounts', r.accountId) : null;
@@ -240,6 +251,7 @@ function serviceRequest(r, viewer) {
     customerId: r.customerId,
     customerName: fullName(c),
     account: acc ? { id: acc.id, accountNumber: acc.accountNumber, type: acc.type } : null,
+    linkedTransaction: r.linkedTransactionId ? linkedTransactionSummary(r.linkedTransactionId) : null,
     branchId: r.branchId,
     resolutionNote: r.resolutionNote,
     createdAt: r.createdAt,
