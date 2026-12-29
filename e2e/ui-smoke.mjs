@@ -65,11 +65,15 @@ function attachMonitors(page, bucket, role) {
   bucket.role = role;
 }
 
+/** The website signs in through Keycloak only, so tests get a session from the API and store it the way the app does. */
 async function login(page, { email, password }) {
+  const res = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+  if (!res.ok) throw new Error(`login as ${email} failed: ${res.status}`);
+  const { data } = await res.json();
   await page.goto(`${WEB}/#/login`);
-  await page.fill('#email', email);
-  await page.fill('#password', password);
-  await page.click('button[type=submit]');
+  await page.evaluate((s) => sessionStorage.setItem('kestrel.session', JSON.stringify(s)), data);
+  await page.goto(`${WEB}/#/`);
+  await page.reload();
   try {
     await page.waitForSelector('.sidebar', { timeout: 15000 });
   } catch (e) {
@@ -170,7 +174,7 @@ async function workflows(browser) {
     await page.getByText('Submitted for approval').waitFor({ timeout: 10000 });
     pendingRef = (await page.locator('.mono').filter({ hasText: /^WDL/ }).first().innerText()).trim();
   });
-  await page.click('.user-chip'); await page.click('text=Sign out'); await page.waitForSelector('#email');
+  await page.click('.user-chip'); await page.click('text=Sign out'); await page.waitForSelector('text=Sign in with Keycloak SSO');
 
   // Manager approves the teller's withdrawal.
   await login(page, ROLES.manager);
@@ -195,7 +199,7 @@ async function workflows(browser) {
     await page.click('.modal button[type=submit]');
     await toast(/unfrozen/i);
   });
-  await page.click('.user-chip'); await page.click('text=Sign out'); await page.waitForSelector('#email');
+  await page.click('.user-chip'); await page.click('text=Sign out'); await page.waitForSelector('text=Sign in with Keycloak SSO');
 
   // Customer: own transfer and beneficiary onboarding with OTP from notifications.
   await login(page, ROLES.customer);
@@ -236,7 +240,7 @@ async function workflows(browser) {
     await page.getByText('Not found').waitFor({ timeout: 10000 });
     bucket.allow = null;
   });
-  await page.click('.user-chip'); await page.click('text=Sign out'); await page.waitForSelector('#email');
+  await page.click('.user-chip'); await page.click('text=Sign out'); await page.waitForSelector('text=Sign in with Keycloak SSO');
 
   // Admin: critical network change requires step-up; guardrail log records it.
   await login(page, ROLES.admin);

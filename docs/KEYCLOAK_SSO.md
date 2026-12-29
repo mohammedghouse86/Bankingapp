@@ -1,7 +1,8 @@
-# Keycloak single sign-on (optional)
+# Keycloak single sign-on
 
-A second way to sign in: **Sign in with Keycloak SSO** (OpenID Connect, Authorization Code + PKCE).
-It is off by default. The password sign-in is unchanged and stays available.
+The only way to sign in on the website: **Sign in with Keycloak SSO** (OpenID Connect, Authorization Code + PKCE).
+The website has no password form or sign-up page. The API still offers `/auth/login` and `/auth/register`.
+If Keycloak is not running, nobody can sign in through the website.
 
 ## How it works
 1. The sign-in page sends the browser to Keycloak (`GET /api/v1/auth/sso/config` gives the address and client id).

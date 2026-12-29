@@ -4,6 +4,6 @@
 window.__KESTREL_CONFIG__ = {
   // The GitHub Pages deployment talks to the Render API; local dev uses localhost.
   apiUrl: window.location.hostname.endsWith('github.io') ? 'https://bankingapp-kpp3.onrender.com' : '',
-  // Shows "Sign in with Keycloak SSO". Needs Keycloak and its tunnel running; set to false to hide it.
+  // Shows "Sign in with Keycloak SSO". Needs Keycloak and its tunnel running; it is the only way to sign in.
   ssoEnabled: true,
 };

@@ -4,7 +4,7 @@ import { Compass, Lock } from 'lucide-react';
 import { AuthProvider, useAuth } from './auth';
 import { Layout } from './layout';
 import { EmptyState, ErrorState, Loading, StepUpProvider, ToastProvider, useApi, Button } from './ui';
-import { Login, Register, ForgotPassword, ResetPassword } from './pages/auth';
+import { Login, ForgotPassword, ResetPassword } from './pages/auth';
 import Dashboard from './pages/dashboard';
 import { CustomersList, CustomerDetail } from './pages/customers';
 import { AccountsList, AccountDetail } from './pages/accounts';
@@ -78,7 +78,6 @@ export default function App() {
             <HashRouter>
               <Routes>
                 <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
-                <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
                 <Route path="/forgot-password" element={<PublicOnly><ForgotPassword /></PublicOnly>} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route element={<RequireAuth><Layout /></RequireAuth>}>

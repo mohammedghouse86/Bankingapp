@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { SSO_ENABLED, startSso, takeSsoError } from '../sso';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { api } from '../api';
-import { useAuth } from '../auth';
-import { Alert, Button, Field, useApi, useForm, useToast } from '../ui';
+import { Alert, Button, Field, useForm, useToast } from '../ui';
 
 function AuthShell({ children }) {
   return (
@@ -23,92 +22,23 @@ function AuthShell({ children }) {
 }
 
 export function Login() {
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const f = useForm({ email: '', password: '' });
-  const [ssoError, setSsoError] = useState(() => takeSsoError());
-  const [ssoBusy, setSsoBusy] = useState(false);
+  const [error, setError] = useState(() => takeSsoError());
+  const [busy, setBusy] = useState(false);
   const onSso = async () => {
-    setSsoBusy(true);
-    setSsoError(null);
-    try { await startSso(); } catch (e) { setSsoError(e.message || 'Single sign-on is not available.'); setSsoBusy(false); }
+    setBusy(true);
+    setError(null);
+    try { await startSso(); } catch (e) { setError(e.message || 'Single sign-on is not available.'); setBusy(false); }
   };
-  const onSubmit = f.submit(async (v) => {
-    await login(v.email.trim(), v.password);
-    navigate((location.state && location.state.from) || '/', { replace: true });
-  });
   return (
     <AuthShell>
       <h1>Sign in</h1>
       <p className="muted" style={{ marginTop: 4 }}>Staff and customers use the same sign-in.</p>
-      <form className="form" onSubmit={onSubmit} style={{ marginTop: 20 }}>
-        <Field label="Email" htmlFor="email" error={f.errors.email}><input id="email" type="email" className="input" autoComplete="username" value={f.values.email} onChange={f.set('email')} required /></Field>
-        <Field label="Password" htmlFor="password" error={f.errors.password}><input id="password" type="password" className="input" autoComplete="current-password" value={f.values.password} onChange={f.set('password')} required /></Field>
-        <Alert>{f.formError || ssoError}</Alert>
-        <Button type="submit" loading={f.busy} className="btn-block">Sign in</Button>
-        {SSO_ENABLED && (
-          <>
-            <p className="subtle" style={{ textAlign: 'center', margin: 0 }}>or</p>
-            <Button type="button" variant="secondary" loading={ssoBusy} className="btn-block" onClick={onSso}>Sign in with Keycloak SSO</Button>
-          </>
-        )}
-        <div className="row between" style={{ fontSize: 13 }}>
-          <Link to="/forgot-password">Forgot password?</Link>
-          <Link to="/register">Open an account online</Link>
-        </div>
-      </form>
-    </AuthShell>
-  );
-}
-
-export function Register() {
-  const navigate = useNavigate();
-  const toast = useToast();
-  const { login } = useAuth();
-  const branches = useApi('/public/branches');
-  const f = useForm({ firstName: '', lastName: '', email: '', phone: '', dateOfBirth: '', branchId: '', line1: '', city: '', state: '', postalCode: '', password: '', confirm: '' });
-  const v = f.values;
-  const onSubmit = f.submit(async (x) => {
-    if (x.password !== x.confirm) throw new Error('Passwords do not match');
-    await api.post('/auth/register', {
-      firstName: x.firstName, lastName: x.lastName, email: x.email, phone: x.phone, dateOfBirth: x.dateOfBirth, branchId: Number(x.branchId),
-      address: { line1: x.line1, city: x.city, state: x.state, postalCode: x.postalCode, country: 'US' }, password: x.password,
-    });
-    await login(x.email, x.password);
-    toast.success('Welcome to Kestrel Bank', 'Visit your branch to verify your identity and open an account.');
-    navigate('/', { replace: true });
-  });
-  const err = (k) => f.errors[k] || f.errors[`address.${k}`];
-  return (
-    <AuthShell>
-      <h1>Open an account</h1>
-      <p className="muted" style={{ marginTop: 4 }}>Create your online banking profile. Identity is verified at your branch.</p>
-      <form className="form" onSubmit={onSubmit} style={{ marginTop: 20 }}>
-        <div className="form-grid">
-          <Field label="First name" error={err('firstName')}><input className="input" value={v.firstName} onChange={f.set('firstName')} required /></Field>
-          <Field label="Last name" error={err('lastName')}><input className="input" value={v.lastName} onChange={f.set('lastName')} required /></Field>
-          <Field label="Email" error={err('email')} className="full"><input type="email" className="input" value={v.email} onChange={f.set('email')} required /></Field>
-          <Field label="Phone" error={err('phone')}><input className="input" placeholder="+1-555-0100" value={v.phone} onChange={f.set('phone')} required /></Field>
-          <Field label="Date of birth" error={err('dateOfBirth')}><input type="date" className="input" value={v.dateOfBirth} onChange={f.set('dateOfBirth')} required /></Field>
-          <Field label="Home branch" error={err('branchId')} className="full">
-            <select className="select" value={v.branchId} onChange={f.set('branchId')} required>
-              <option value="">Select a branch…</option>
-              {(branches.data || []).map((b) => <option key={b.id} value={b.id}>{b.name} — {b.address.city}</option>)}
-            </select>
-          </Field>
-          <Field label="Street address" error={err('line1')} className="full"><input className="input" value={v.line1} onChange={f.set('line1')} required /></Field>
-          <Field label="City" error={err('city')}><input className="input" value={v.city} onChange={f.set('city')} required /></Field>
-          <Field label="State" error={err('state')}><input className="input" value={v.state} onChange={f.set('state')} required /></Field>
-          <Field label="Postal code" error={err('postalCode')}><input className="input" value={v.postalCode} onChange={f.set('postalCode')} required /></Field>
-          <div />
-          <Field label="Password" error={err('password')} hint="10+ characters with upper, lower, number and symbol"><input type="password" className="input" autoComplete="new-password" value={v.password} onChange={f.set('password')} required /></Field>
-          <Field label="Confirm password"><input type="password" className="input" autoComplete="new-password" value={v.confirm} onChange={f.set('confirm')} required /></Field>
-        </div>
-        <Alert>{f.formError}</Alert>
-        <Button type="submit" loading={f.busy} className="btn-block">Create profile</Button>
-        <p className="subtle" style={{ textAlign: 'center' }}>Already a customer? <Link to="/login">Sign in</Link></p>
-      </form>
+      <div className="form" style={{ marginTop: 20 }}>
+        <Alert>{error}</Alert>
+        {SSO_ENABLED
+          ? <Button type="button" loading={busy} className="btn-block" onClick={onSso}>Sign in with Keycloak SSO</Button>
+          : <Alert>Sign-in is currently switched off.</Alert>}
+      </div>
     </AuthShell>
   );
 }

@@ -24,14 +24,6 @@ export function AuthProvider({ children }) {
     if (!s) setState({ user: null, permissions: [], customer: null, ready: true });
   }), []);
 
-  const login = useCallback(async (email, password) => {
-    const r = await api.post('/auth/login', { email, password });
-    const { accessToken, refreshToken, user, permissions, customer } = r.data;
-    setSession({ accessToken, refreshToken, user, permissions, customer });
-    setState({ user, permissions, customer: customer || null, ready: true });
-    return user;
-  }, []);
-
   const logout = useCallback(async () => {
     try { await api.post('/auth/logout'); } catch { /* session may already be gone */ }
     setSession(null);
@@ -45,14 +37,13 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     ...state,
-    login,
     logout,
     refreshMe,
     can: (...perms) => perms.some((p) => state.permissions.includes(p)),
     role: state.user ? state.user.role : null,
     isCustomer: state.user && state.user.role === 'customer',
     isStaff: state.user && state.user.role !== 'customer',
-  }), [state, login, logout, refreshMe]);
+  }), [state, logout, refreshMe]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
