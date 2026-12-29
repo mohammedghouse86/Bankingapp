@@ -28,6 +28,17 @@ module.exports = {
     authWindowMs: 15 * 60 * 1000,
     authMax: Number(env.AUTH_RATE_LIMIT_MAX || 30),
   },
+  // Optional Keycloak (OpenID Connect) sign-in. Off unless OIDC_ISSUER and OIDC_CLIENT_ID are set;
+  // when off, the /auth/sso/* routes are not registered at all.
+  sso: {
+    enabled: Boolean(env.OIDC_ISSUER && env.OIDC_CLIENT_ID),
+    issuer: (env.OIDC_ISSUER || '').replace(/\/+$/, ''),
+    // Issuer URL the backend uses to reach Keycloak, if different from the public one.
+    internalIssuer: (env.OIDC_INTERNAL_ISSUER || env.OIDC_ISSUER || '').replace(/\/+$/, ''),
+    clientId: env.OIDC_CLIENT_ID || '',
+    clientSecret: env.OIDC_CLIENT_SECRET || '',
+    redirectUris: list(env.OIDC_REDIRECT_URIS, 'http://localhost:5173/'),
+  },
   seedFile: env.SEED_FILE || path.join(__dirname, '..', 'data', 'seed.json'),
   autoResetMinutes: Number(env.AUTO_RESET_MINUTES || 0),
   version: require('../package.json').version,

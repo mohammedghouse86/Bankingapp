@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SSO_ENABLED, startSso, takeSsoError } from '../sso';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { api } from '../api';
@@ -26,6 +27,13 @@ export function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const f = useForm({ email: '', password: '' });
+  const [ssoError, setSsoError] = useState(() => takeSsoError());
+  const [ssoBusy, setSsoBusy] = useState(false);
+  const onSso = async () => {
+    setSsoBusy(true);
+    setSsoError(null);
+    try { await startSso(); } catch (e) { setSsoError(e.message || 'Single sign-on is not available.'); setSsoBusy(false); }
+  };
   const onSubmit = f.submit(async (v) => {
     await login(v.email.trim(), v.password);
     navigate((location.state && location.state.from) || '/', { replace: true });
@@ -37,8 +45,14 @@ export function Login() {
       <form className="form" onSubmit={onSubmit} style={{ marginTop: 20 }}>
         <Field label="Email" htmlFor="email" error={f.errors.email}><input id="email" type="email" className="input" autoComplete="username" value={f.values.email} onChange={f.set('email')} required /></Field>
         <Field label="Password" htmlFor="password" error={f.errors.password}><input id="password" type="password" className="input" autoComplete="current-password" value={f.values.password} onChange={f.set('password')} required /></Field>
-        <Alert>{f.formError}</Alert>
+        <Alert>{f.formError || ssoError}</Alert>
         <Button type="submit" loading={f.busy} className="btn-block">Sign in</Button>
+        {SSO_ENABLED && (
+          <>
+            <p className="subtle" style={{ textAlign: 'center', margin: 0 }}>or</p>
+            <Button type="button" variant="secondary" loading={ssoBusy} className="btn-block" onClick={onSso}>Sign in with Keycloak SSO</Button>
+          </>
+        )}
         <div className="row between" style={{ fontSize: 13 }}>
           <Link to="/forgot-password">Forgot password?</Link>
           <Link to="/register">Open an account online</Link>

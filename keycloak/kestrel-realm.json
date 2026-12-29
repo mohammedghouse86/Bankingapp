@@ -1,0 +1,31 @@
+{
+  "realm": "kestrel",
+  "enabled": true,
+  "displayName": "Kestrel Bank",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "sslRequired": "none",
+  "clients": [
+    {
+      "clientId": "kestrel-bank-web",
+      "name": "Kestrel Bank web app",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/", "http://127.0.0.1:5173/", "https://mohammedghouse86.github.io/Bankingapp/"],
+      "webOrigins": ["http://localhost:5173", "http://127.0.0.1:5173", "https://mohammedghouse86.github.io"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "+" }
+    }
+  ],
+  "users": [
+    { "username": "admin@kestrelbank.test", "email": "admin@kestrelbank.test", "emailVerified": true, "enabled": true, "firstName": "Morgan", "lastName": "Reyes", "credentials": [{ "type": "password", "value": "Admin@Kestrel2026!", "temporary": false }] },
+    { "username": "manager.downtown@kestrelbank.test", "email": "manager.downtown@kestrelbank.test", "emailVerified": true, "enabled": true, "firstName": "Maya", "lastName": "Thompson", "credentials": [{ "type": "password", "value": "Manager@Kestrel1!", "temporary": false }] },
+    { "username": "teller1.downtown@kestrelbank.test", "email": "teller1.downtown@kestrelbank.test", "emailVerified": true, "enabled": true, "firstName": "Hugo", "lastName": "Vasquez", "credentials": [{ "type": "password", "value": "Teller@Kestrel1!", "temporary": false }] },
+    { "username": "samir.thompson1@example.com", "email": "samir.thompson1@example.com", "emailVerified": true, "enabled": true, "firstName": "Samir", "lastName": "Thompson", "credentials": [{ "type": "password", "value": "Customer@Kestrel1!", "temporary": false }] },
+    { "username": "nobody@example.com", "email": "nobody@example.com", "emailVerified": true, "enabled": true, "firstName": "No", "lastName": "Account", "credentials": [{ "type": "password", "value": "Customer@Kestrel1!", "temporary": false }] }
+  ]
+}

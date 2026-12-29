@@ -13,6 +13,7 @@ const components = require('./openapi-components');
 
 // Route modules register themselves with the registry on require.
 require('./routes/auth');
+if (config.sso.enabled) require('./routes/sso');
 require('./routes/users');
 require('./routes/customers');
 require('./routes/accounts');

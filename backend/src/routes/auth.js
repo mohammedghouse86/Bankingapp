@@ -261,3 +261,4 @@ route({
     res.json({ data: db.branches.filter((b) => b.status === 'active').map((b) => ({ id: b.id, code: b.code, name: b.name, address: b.address, phone: b.phone })) });
   },
 });
+module.exports = { mePayload };
