@@ -12,7 +12,7 @@ if (config.autoResetMinutes > 0) {
 }
 
 const server = app.listen(config.port, () => {
-  console.log(`Kestrel Bank API listening on :${config.port} (${config.env}) - ${routes.length} endpoints, docs at /docs`);
+  console.log(`Kestrel Bank API listening on :${config.port} (${config.env}) - ${routes.length} endpoints`);
 });
 
 function shutdown() {

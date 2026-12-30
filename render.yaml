@@ -8,7 +8,7 @@ services:
     plan: free
     buildCommand: npm ci --omit=dev
     startCommand: npm start
-    healthCheckPath: /health
+    healthCheckPath: /api/v1/auth/sso/config
     autoDeploy: true
     envVars:
       - key: NODE_ENV
@@ -22,9 +22,16 @@ services:
       - key: CORS_ORIGINS
         sync: false
       # Render terminates TLS in front of the app; trust one proxy hop so
-      # rate limiting and audit logs see the real client IP.
+      # rate limiting and logs see the real client IP.
       - key: TRUST_PROXY
         value: "1"
       # Optional: restore the seed periodically (minutes). 0 = only on restart.
       - key: AUTO_RESET_MINUTES
         value: "0"
+      # Keycloak sign-in (the only way to sign in).
+      - key: OIDC_ISSUER
+        sync: false
+      - key: OIDC_CLIENT_ID
+        value: kestrel-bank-web
+      - key: OIDC_REDIRECT_URIS
+        sync: false

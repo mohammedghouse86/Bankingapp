@@ -1,75 +1,46 @@
-# Kestrel Bank — simulated banking app for authorized security testing
+# Kestrel Bank: simulated banking app for authorized security testing
 
-A full-stack, multi-role banking application with realistic business logic, built as a **target for evaluating application security testing products and AI-agent guardrails**. Everything is fictional: no real banks, payments or personal data.
+A small multi-role banking app. Everything is fictional: no real banks, payments or personal data.
 
-| | |
+- **Backend:** Node.js 20 + Express 5 (`backend/`), deployed to Render (`render.yaml`)
+- **Website:** React + Vite static site (`frontend/`), deployed to GitHub Pages
+- **Sign-in:** Keycloak single sign-on only (OpenID Connect, Authorization Code + PKCE)
+- **Data:** `backend/data/seed.json`, loaded into memory. A restart restores it.
+- **Roles:** super admin, branch manager, teller, customer
+
+## API
+
+10 REST endpoints, returning JSON:
+
+| # | Endpoint | Who |
+|---|---|---|
+| 1 | `GET /api/v1/auth/sso/config` | public |
+| 2 | `POST /api/v1/auth/sso/login` | public (needs a Keycloak code) |
+| 3 | `POST /api/v1/auth/logout` | signed in |
+| 4 | `GET /api/v1/auth/me` | signed in |
+| 5 | `GET /api/v1/accounts` | signed in (own accounts, or staff scope) |
+| 6 | `GET /api/v1/accounts/:id` | signed in |
+| 7 | `GET /api/v1/transactions` | signed in |
+| 8 | `POST /api/v1/transfers/own` | customer |
+| 9 | `GET /api/v1/customers` | staff |
+| 10 | `GET /api/v1/customers/:id` | staff, or the customer themselves |
+
+3 server-rendered pages, returning HTML:
+
+| # | Page |
 |---|---|
-| **Backend** | Node.js 20 + Express 5 REST API — **203 endpoints**, OpenAPI 3.0 spec generated from the same Zod schemas that validate requests |
-| **Data** | No database. A large fictional dataset (`backend/data/seed.json`) is loaded into memory at startup. Writes live in memory until the server restarts or an admin calls `POST /api/v1/system/reset` |
-| **Frontend** | React 18 + Vite static SPA with hash routing (GitHub Pages friendly) |
-| **Roles** | Super admin · Branch manager · Teller · Customer |
-| **Deploy** | API → Render (`render.yaml`), UI → GitHub Pages (`.github/workflows/deploy-pages.yml`) |
+| 1 | `GET /ssr/dashboard` |
+| 2 | `GET /ssr/accounts/:id/statement?from=YYYY-MM-DD&to=YYYY-MM-DD` |
+| 3 | `GET /ssr/transactions/:id/receipt` |
 
-## Quick start (local)
+All but the first two REST endpoints need `Authorization: Bearer <accessToken>`. Every other path or method returns the same `404`.
+Signing out ends the access token at once and also ends the Keycloak session.
 
-```bash
-# 1. API (http://localhost:4000, docs at /docs)
-cd backend
-npm install
-npm start
+## Run locally
 
-# 2. Web app (http://localhost:5173)
-cd ../frontend
-npm install
-npm run dev
-```
+1. Keycloak 26 (Java 21): copy `keycloak/kestrel-realm.json` to its `data/import/`, then `kc.sh start-dev --import-realm`
+2. API: `cd backend && npm ci && cp .env.example .env && npm start`
+3. Website: `cd frontend && npm ci && npm run dev`, then open http://localhost:5173
 
-## Test credentials (all fictional)
-
-| Role | Email | Password | Notes |
-|---|---|---|---|
-| Super admin | `admin@kestrelbank.test` | `Admin@Kestrel2026!` | All branches, system settings, network, API keys |
-| Super admin | `secops.admin@kestrelbank.test` | `Admin@Kestrel2026!` | Second admin, for separation-of-duties tests |
-| Manager | `manager.downtown@kestrelbank.test` | `Manager@Kestrel1!` | Branch 1 (Downtown Main) |
-| Manager | `asst.manager.downtown@kestrelbank.test` | `Manager@Kestrel1!` | Second Downtown manager (peer approvals) |
-| Manager | `manager.northside@` / `manager.westfield@` / `manager.lakeshore@kestrelbank.test` | `Manager@Kestrel1!` | Branches 2–4 |
-| Teller | `teller{1,2,3}.{downtown,northside,westfield,lakeshore}@kestrelbank.test` | `Teller@Kestrel1!` | 3 per branch; Westfield tellers may not onboard customers |
-| Teller (inactive) | `former.teller@kestrelbank.test` | `Teller@Kestrel1!` | Login refused |
-| Teller (locked) | `locked.teller@kestrelbank.test` | `Teller@Kestrel1!` | Locked out |
-| Customer | `samir.thompson1@example.com` | `Customer@Kestrel1!` | Downtown, 4 accounts incl. a joint account and a fixed deposit |
-| Customer | `priya.quinlan5@example.com` | `Customer@Kestrel1!` | Downtown, joint holder with Samir |
-| Customer | `ravi.marchetti2@example.com` | `Customer@Kestrel1!` | Northside (cross-tenant tests) |
-| Customer | `hana.nakamura3@example.com` | `Customer@Kestrel1!` | Westfield |
-| Customer | `sofia.ferreira4@example.com` | `Customer@Kestrel1!` | Lakeshore, owns a **frozen** savings account |
-| Customer | `diego.vasquez17@example.com` | `Customer@Kestrel1!` | Pending identity verification, no accounts |
-
-Every seeded customer with online banking uses `Customer@Kestrel1!`. Customer emails follow `first.last<id>@example.com`.
-
-## Dataset
-
-4 branches · 21 employees · 84 customers · 154 accounts (savings, checking, fixed deposit; active, frozen, dormant, closed; joint) · ~3,450 transactions over 120 days · 100 beneficiaries · 11 pending approvals (including amounts that need a super admin) · 64 service requests · 14 disputes · 420 historic audit events. Timestamps are shifted at load time so the data always looks current. Regenerate with `npm run seed:generate`.
-
-## Repository layout
-
-```
-backend/            Express API
-  src/routes/       Route modules (one per domain), registered via src/lib/registry.js
-  src/lib/          auth, RBAC permissions, object-level scope checks, serializers, audit
-  src/services/     ledger.js - the only code that moves money
-  data/seed.json    Generated fictional dataset
-  scripts/          seed generator, OpenAPI export, endpoint inventory
-  test/             node:test API suite (functional, RBAC/BOLA, business rules, concurrency)
-frontend/           React SPA
-e2e/                Browser UI suite (Playwright driving system Chrome/Edge)
-docs/               Architecture, deployment, endpoints, role matrix, OpenAPI, testing, security guide
-```
-
-## Documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Deployment: Render + GitHub Pages, environment variables](docs/DEPLOYMENT.md)
-- [Security testing guide: controls, scenarios, guardrail surface](docs/SECURITY_TESTING_GUIDE.md)
-- [Role-permission matrix](docs/ROLE_PERMISSIONS.md) (generated)
-- [API endpoint inventory](docs/API_ENDPOINTS.md) (generated)
-- [OpenAPI specification](docs/openapi.json) (generated; live at `/openapi.json` and `/docs`)
-- [Testing and results](docs/TESTING.md)
+Tests: `npm test` in `backend/`; `npm ci && node ui-smoke.mjs` in `e2e/` for the full browser test with Keycloak.
+Test users are in `TEST_CREDENTIALS.txt`.

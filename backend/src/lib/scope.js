@@ -7,8 +7,7 @@ const { db, findById } = require('../store');
 const { notFound } = require('./errors');
 
 const isCustomer = (u) => u.role === 'customer';
-const isStaff = (u) => ['super_admin', 'manager', 'teller', 'api_client'].includes(u.role);
-const isGlobal = (u) => u.role === 'super_admin' || u.role === 'api_client';
+const isGlobal = (u) => u.role === 'super_admin';
 
 /** Branch the caller is restricted to, or null for global roles. */
 const branchScope = (u) => (isGlobal(u) ? null : u.branchId);
@@ -67,13 +66,6 @@ function loadTransaction(u, id) {
   return t;
 }
 
-/** Customer the caller acts for: own profile for customers, explicit for staff. */
-function customerIdFor(u, requestedCustomerId) {
-  if (isCustomer(u)) return u.customerId;
-  return requestedCustomerId;
-}
-
 module.exports = {
-  isCustomer, isStaff, isGlobal, branchScope, inBranchScope, holderCustomerIds, accountIdsForCustomer,
-  canAccessCustomer, canAccessAccount, canAccessTransaction, loadCustomer, loadAccount, loadTransaction, customerIdFor,
+  isCustomer, isGlobal, branchScope, holderCustomerIds, accountIdsForCustomer, canAccessTransaction, loadCustomer, loadAccount, loadTransaction,
 };

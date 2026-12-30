@@ -19,17 +19,13 @@ module.exports = {
   port: Number(env.PORT || 4000),
   jwtSecret,
   accessTokenTtlSec: Number(env.ACCESS_TOKEN_TTL_SECONDS || 4 * 60 * 60),
-  refreshTokenTtlSec: Number(env.REFRESH_TOKEN_TTL_SECONDS || 60 * 60 * 12),
   corsOrigins: list(env.CORS_ORIGINS, 'http://localhost:5173,http://127.0.0.1:5173'),
   trustProxy: env.TRUST_PROXY || (isProd ? '1' : 'loopback'),
   rateLimit: {
     windowMs: 60 * 1000,
     max: Number(env.RATE_LIMIT_MAX || 600),
-    authWindowMs: 15 * 60 * 1000,
-    authMax: Number(env.AUTH_RATE_LIMIT_MAX || 30),
   },
-  // Optional Keycloak (OpenID Connect) sign-in. Off unless OIDC_ISSUER and OIDC_CLIENT_ID are set;
-  // when off, the /auth/sso/* routes are not registered at all.
+  // Keycloak (OpenID Connect) sign-in: needs OIDC_ISSUER and OIDC_CLIENT_ID.
   sso: {
     enabled: Boolean(env.OIDC_ISSUER && env.OIDC_CLIENT_ID),
     issuer: (env.OIDC_ISSUER || '').replace(/\/+$/, ''),
@@ -41,5 +37,4 @@ module.exports = {
   },
   seedFile: env.SEED_FILE || path.join(__dirname, '..', 'data', 'seed.json'),
   autoResetMinutes: Number(env.AUTO_RESET_MINUTES || 0),
-  version: require('../package.json').version,
 };

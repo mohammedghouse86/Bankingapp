@@ -26,12 +26,6 @@ function maskName(first, last) {
   return `${m(first)} ${m(last)}`.trim();
 }
 
-function maskEmail(email) {
-  if (!email) return null;
-  const [user, domain] = email.split('@');
-  return `${user.slice(0, 2)}***@${domain}`;
-}
-
 function startOfUtcDay(date = new Date()) {
   const d = new Date(date);
   d.setUTCHours(0, 0, 0, 0);
@@ -86,20 +80,4 @@ function paginate(items, query, sortable = {}, defaultSort) {
   };
 }
 
-function toCsv(rows, columns) {
-  const esc = (v) => {
-    if (v == null) return '';
-    let s = String(v);
-    // Neutralise spreadsheet formula injection.
-    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const header = columns.map((c) => esc(c.label)).join(',');
-  const body = rows.map((r) => columns.map((c) => esc(c.value(r))).join(',')).join('\n');
-  return `${header}\n${body}\n`;
-}
-
-module.exports = {
-  nowIso, toCents, fromCents, reference, sha256, maskTail, maskName, maskEmail,
-  startOfUtcDay, includesText, inDateRange, paginate, toCsv,
-};
+module.exports = { nowIso, toCents, fromCents, reference, sha256, maskTail, maskName, startOfUtcDay, includesText, inDateRange, paginate };

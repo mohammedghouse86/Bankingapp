@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Inbox, Info, Lock, RefreshCw, X } from 'lucide-react';
-import { api, ApiError } from './api';
+import { ApiError } from './api';
 
 // --------------------------------------------------------------- format ----
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -12,15 +12,6 @@ export const label = (s) => (s ? String(s).replace(/_/g, ' ') : '—');
 export const initials = (first = '', last = '') => `${first[0] || ''}${last[0] || ''}`.toUpperCase();
 export const today = () => new Date().toISOString().slice(0, 10);
 export const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
-export function timeAgo(iso) {
-  if (!iso) return '—';
-  const s = Math.round((Date.now() - Date.parse(iso)) / 1000);
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  if (s < 86400 * 30) return `${Math.floor(s / 86400)}d ago`;
-  return fmtDate(iso);
-}
 
 export function errorText(e) {
   if (!e) return '';
@@ -31,21 +22,20 @@ export function errorText(e) {
 }
 
 // --------------------------------------------------------------- hooks -----
-/** GET a resource; returns the response body ({data, pagination}). */
-export function useApi(path, params, { skip = false, reloadKey = 0 } = {}) {
-  const [state, setState] = useState({ body: null, loading: !skip && Boolean(path), error: null });
+/** Runs an api.* call and tracks its state; `load(...args)` runs again whenever an argument changes. */
+export function useApi(load, ...args) {
+  const [state, setState] = useState({ body: null, loading: true, error: null });
   const [tick, setTick] = useState(0);
-  const key = JSON.stringify(params || {});
+  const key = JSON.stringify(args);
   useEffect(() => {
-    if (skip || !path) { setState({ body: null, loading: false, error: null }); return undefined; }
     let alive = true;
     setState((s) => ({ ...s, loading: true, error: null }));
-    api.get(path, params)
+    load(...args)
       .then((body) => { if (alive) setState({ body, loading: false, error: null }); })
       .catch((error) => { if (alive) setState({ body: null, loading: false, error }); });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, key, tick, skip, reloadKey]);
+  }, [load, key, tick]);
   const reload = useCallback(() => setTick((t) => t + 1), []);
   return { ...state, data: state.body ? state.body.data : null, reload };
 }
@@ -202,19 +192,6 @@ export function Tabs({ tabs, value, onChange }) {
   );
 }
 
-export function Stat({ icon: Icon, label: text, value, sub, tone }) {
-  return (
-    <div className="card stat">
-      {Icon && <div className={`stat-icon ${tone || ''}`}><Icon size={20} /></div>}
-      <div style={{ minWidth: 0 }}>
-        <div className="stat-label">{text}</div>
-        <div className="stat-value">{value}</div>
-        {sub && <div className="stat-sub">{sub}</div>}
-      </div>
-    </div>
-  );
-}
-
 export function Amount({ value, signed, direction }) {
   const neg = direction === 'debit' || (signed && value < 0);
   const pos = direction === 'credit' || (signed && value > 0);
@@ -283,73 +260,18 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', danger
   );
 }
 
-// -------------------------------------------------------------- step-up ----
-const StepUpCtx = createContext(null);
-export function StepUpProvider({ children }) {
-  const [prompt, setPrompt] = useState(null);
-  const run = useCallback(async (fn) => {
-    try {
-      return await fn({});
-    } catch (e) {
-      if (!(e instanceof ApiError) || e.code !== 'STEP_UP_REQUIRED') throw e;
-      return new Promise((resolve, reject) => setPrompt({ fn, resolve, reject }));
-    }
-  }, []);
-  return (
-    <StepUpCtx.Provider value={run}>
-      {children}
-      {prompt && <StepUpDialog prompt={prompt} onDone={() => setPrompt(null)} />}
-    </StepUpCtx.Provider>
-  );
-}
-function StepUpDialog({ prompt, onDone }) {
-  const [pw, setPw] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  const cancel = () => { prompt.reject(Object.assign(new Error('Action cancelled'), { cancelled: true })); onDone(); };
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await prompt.fn({ 'X-Confirm-Password': pw });
-      prompt.resolve(result);
-      onDone();
-    } catch (err) {
-      if (err instanceof ApiError && err.code === 'STEP_UP_FAILED') { setError(err); setBusy(false); return; }
-      prompt.reject(err);
-      onDone();
-    }
-  };
-  return (
-    <Modal title="Confirm it's you" onClose={busy ? () => {} : cancel}>
-      <form className="form" onSubmit={submit}>
-        <div className="alert warning"><Lock size={18} /><div>This is a critical action. Re-enter your password to continue.</div></div>
-        <Field label="Password" htmlFor="stepup-pw"><input id="stepup-pw" type="password" className="input" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></Field>
-        <Alert>{error && 'Password confirmation failed. Try again.'}</Alert>
-        <div className="row" style={{ justifyContent: 'flex-end' }}>
-          <Button variant="secondary" onClick={cancel} disabled={busy}>Cancel</Button>
-          <Button type="submit" loading={busy} disabled={!pw}>Confirm</Button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-/** Returns run(fn): fn(headers) is retried with X-Confirm-Password when the API demands step-up. */
-export const useStepUp = () => useContext(StepUpCtx);
-
 // ------------------------------------------------------------ data table ---
 /**
  * Server-paginated table. `columns`: [{ key, label, render?, sort?, num? }].
  * `params` are extra query params (filters); changing them resets to page 1.
  */
-export function DataTable({ path, params = {}, columns, onRowClick, empty, initialSort, reloadKey = 0, pageSize: initialPageSize = 20 }) {
+export function DataTable({ load, params = {}, columns, onRowClick, empty, initialSort, pageSize: initialPageSize = 20 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [sort, setSort] = useState(initialSort || null);
   const filterKey = JSON.stringify(params);
   useEffect(() => { setPage(1); }, [filterKey]);
-  const q = useApi(path, { ...params, page, pageSize, sort: sort ? sort.key : undefined, order: sort ? sort.order : undefined }, { reloadKey });
+  const q = useApi(load, { ...params, page, pageSize, sort: sort ? sort.key : undefined, order: sort ? sort.order : undefined });
   const toggleSort = (c) => {
     if (!c.sort) return;
     setSort((s) => (s && s.key === c.sort ? { key: c.sort, order: s.order === 'asc' ? 'desc' : 'asc' } : { key: c.sort, order: 'desc' }));
@@ -426,7 +348,6 @@ export function useForm(initial) {
     try {
       await fn(values);
     } catch (err) {
-      if (err && err.cancelled) { setBusy(false); return; }
       const fe = err instanceof ApiError ? err.fieldErrors : {};
       setErrors(fe);
       setFormError(Object.keys(fe).length ? err.message : errorText(err));
@@ -434,4 +355,21 @@ export function useForm(initial) {
     setBusy(false);
   };
   return { values, setValues, set, errors, formError, setFormError, busy, submit };
+}
+
+/** Shows a page rendered by the server. The frame runs no scripts and grows to fit its content. */
+export function ServerPage({ q, title }) {
+  const ref = useRef(null);
+  const [height, setHeight] = useState(320);
+  const fit = useCallback(() => {
+    const doc = ref.current && ref.current.contentDocument;
+    if (doc && doc.documentElement) setHeight(doc.body.scrollHeight + 8);
+  }, []);
+  useEffect(() => {
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [fit]);
+  if (q.loading && !q.body) return <Loading />;
+  if (q.error) return <ErrorState error={q.error} onRetry={q.reload} />;
+  return <iframe ref={ref} title={title} srcDoc={q.body} sandbox="allow-same-origin" onLoad={fit} style={{ width: '100%', height, border: 0, display: 'block' }} />;
 }
