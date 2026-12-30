@@ -40,7 +40,7 @@ test('the API is exactly 10 REST endpoints and 3 server-rendered pages', () => {
 
 test('anything else is the same plain 404, even for a super admin', async () => {
   const auth = `Bearer ${tokenOf('admin@kestrelbank.test')}`;
-  const paths = ['/', '/api', '/api/v1', '/ssr', '/docs', '/unknown', '/api/v1/unknown', '/api/v1/accounts/', '/api/v1/Accounts', '/api/v1/accounts/1/unknown', '//api/v1/accounts', '/api/v1/customers/word', '/api/v1/accounts/word', '/ssr/accounts/x/statement'];
+  const paths = ['/', '/api', '/api/v1', '/ssr', '/docs', '/health', '/unknown', '/api/v1/unknown', '/api/v1/accounts/', '/api/v1/Accounts', '/api/v1/accounts/1/unknown', '//api/v1/accounts', '/api/v1/customers/word', '/api/v1/accounts/word', '/ssr/accounts/x/statement'];
   for (const p of paths) {
     for (const m of ['get', 'post', 'put', 'patch', 'delete', 'options', 'head']) {
       const r = await request(app)[m](p).set('Authorization', auth);

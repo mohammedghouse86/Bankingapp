@@ -38,6 +38,11 @@ function createApp() {
     handler: (req, res) => fail(req, res, 429, 'RATE_LIMITED', 'Too many requests, please slow down'),
   }));
 
+  // The host's own liveness check calls the process directly. Public traffic always
+  // arrives through the host's proxy, which adds X-Forwarded-For, so from the
+  // internet this path is the same 404 as any other undeclared one.
+  app.use((req, res, next) => (config.isProd && req.method === 'GET' && req.path === '/health' && !req.get('x-forwarded-for') ? res.end('ok') : next()));
+
   // Allowlist: anything that is not one of the declared endpoints gets the same
   // plain 404, before CORS, body parsing or authentication.
   app.use((req, res, next) => (isDeclared(req) ? next() : notFound(req, res)));
